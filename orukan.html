@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>積立オルカンシミュレーター</title>
+
+  <style>
+
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: sans-serif;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      margin-bottom: 20px;
+    }
+
+    input {
+      background-color: #2a2a2a;
+      color: white;
+      border: 1px solid #555;
+      padding: 8px;
+      border-radius: 8px;
+      width: 200px;
+    }
+
+    button {
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    #mainResult {
+      background: linear-gradient(
+        135deg,
+        #2c2c2c,
+        #1a1a1a
+      );
+
+      padding: 30px;
+
+      border-radius: 20px;
+
+      text-align: center;
+
+      box-shadow:
+        0 6px 20px rgba(0,0,0,0.5);
+
+      margin-bottom: 20px;
+    }
+
+    .resultLabel {
+      font-size: 18px;
+      color: #bbbbbb;
+      margin-bottom: 10px;
+    }
+
+    #assetResult {
+      font-size: 48px;
+      font-weight: bold;
+      color: #4ade80;
+      margin: 0;
+    }
+
+    .futureCards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .futureCard {
+      flex: 1;
+      min-width: 220px;
+
+      background-color: #1e1e1e;
+
+      padding: 20px;
+
+      border-radius: 16px;
+
+      text-align: center;
+
+      box-shadow:
+        0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .futureTitle {
+      color: #bbbbbb;
+      margin-bottom: 10px;
+    }
+
+    .futureAmount {
+      font-size: 32px;
+      font-weight: bold;
+      color: #4ade80;
+      margin-bottom: 15px;
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <div class="card">
+
+    <h1>積立オルカンシミュレーター</h1>
+
+    <p>毎月積立額（円）</p>
+    <input id="monthly" type="number" step="1000">
+
+    <p>年利（%）</p>
+    <input id="rate" type="number" step="0.1">
+
+    <p>積立年数</p>
+    <input id="years" type="number">
+
+    <br><br>
+
+    <button onclick="calculate()">
+      シミュレーション
+    </button>
+
+  </div>
+
+  <div id="mainResult">
+
+    <p class="resultLabel">
+      将来の資産額
+    </p>
+
+    <p id="assetResult">
+      ¥0
+    </p>
+
+    <hr>
+
+    <p id="principalResult"></p>
+    <p id="profitResult"></p>
+
+  </div>
+
+  <div class="futureCards">
+
+    <!-- 10年後 -->
+
+    <div class="futureCard">
+
+      <p class="futureTitle">
+        10年後
+      </p>
+
+      <p id="result10" class="futureAmount">
+        ¥0
+      </p>
+
+      <p id="principal10"></p>
+      <p id="profit10"></p>
+
+    </div>
+
+    <!-- 20年後 -->
+
+    <div class="futureCard">
+
+      <p class="futureTitle">
+        20年後
+      </p>
+
+      <p id="result20" class="futureAmount">
+        ¥0
+      </p>
+
+      <p id="principal20"></p>
+      <p id="profit20"></p>
+
+    </div>
+
+    <!-- 30年後 -->
+
+    <div class="futureCard">
+
+      <p class="futureTitle">
+        30年後
+      </p>
+
+      <p id="result30" class="futureAmount">
+        ¥0
+      </p>
+
+      <p id="principal30"></p>
+      <p id="profit30"></p>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    function calculate() {
+
+      const monthly =
+        Number(document.getElementById("monthly").value);
+
+      const yearlyRate =
+        Number(document.getElementById("rate").value);
+
+      const years =
+        Number(document.getElementById("years").value);
+
+      // 月利
+      const monthlyRate =
+        yearlyRate / 100 / 12;
+
+      // 総月数
+      const months =
+        years * 12;
+
+      // 資産計算
+      const asset =
+        calculateAsset(
+          monthly,
+          monthlyRate,
+          years
+        );
+
+      // 元本
+      const principal =
+        monthly * months;
+
+      // 利益
+      const profit =
+        asset - principal;
+
+      // メイン結果表示
+      document.getElementById("assetResult").innerText =
+        "¥" +
+        asset.toLocaleString();
+
+      document.getElementById("principalResult").innerText =
+        "投資元本: ¥" +
+        principal.toLocaleString();
+
+      document.getElementById("profitResult").innerText =
+        "運用利益: ¥" +
+        Math.round(profit).toLocaleString();
+
+      // ===== 10年後 =====
+
+      const asset10 =
+        calculateAsset(
+          monthly,
+          monthlyRate,
+          10
+        );
+
+      const principal10 =
+        monthly * 12 * 10;
+
+      const profit10 =
+        asset10 - principal10;
+
+      document.getElementById("result10").innerText =
+        "¥" +
+        asset10.toLocaleString();
+
+      document.getElementById("principal10").innerText =
+        "投資元本: ¥" +
+        principal10.toLocaleString();
+
+      document.getElementById("profit10").innerText =
+        "運用利益: ¥" +
+        Math.round(profit10).toLocaleString();
+
+      // ===== 20年後 =====
+
+      const asset20 =
+        calculateAsset(
+          monthly,
+          monthlyRate,
+          20
+        );
+
+      const principal20 =
+        monthly * 12 * 20;
+
+      const profit20 =
+        asset20 - principal20;
+
+      document.getElementById("result20").innerText =
+        "¥" +
+        asset20.toLocaleString();
+
+      document.getElementById("principal20").innerText =
+        "投資元本: ¥" +
+        principal20.toLocaleString();
+
+      document.getElementById("profit20").innerText =
+        "運用利益: ¥" +
+        Math.round(profit20).toLocaleString();
+
+      // ===== 30年後 =====
+
+      const asset30 =
+        calculateAsset(
+          monthly,
+          monthlyRate,
+          30
+        );
+
+      const principal30 =
+        monthly * 12 * 30;
+
+      const profit30 =
+        asset30 - principal30;
+
+      document.getElementById("result30").innerText =
+        "¥" +
+        asset30.toLocaleString();
+
+      document.getElementById("principal30").innerText =
+        "投資元本: ¥" +
+        principal30.toLocaleString();
+
+      document.getElementById("profit30").innerText =
+        "運用利益: ¥" +
+        Math.round(profit30).toLocaleString();
+    }
+
+    // 資産計算関数
+    function calculateAsset(
+      monthly,
+      monthlyRate,
+      years
+    ) {
+
+      const months =
+        years * 12;
+
+      const asset =
+        monthly *
+        (
+          (
+            Math.pow(
+              1 + monthlyRate,
+              months
+            ) - 1
+          ) / monthlyRate
+        );
+
+      return Math.round(asset);
+    }
+
+  </script>
+
+</body>
+</html>
